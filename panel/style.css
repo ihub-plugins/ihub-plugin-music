@@ -497,12 +497,93 @@ html, body {
 .seek-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width 150ms linear; }
 
 .pb-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+
+.device-picker { position: relative; display: inline-flex; min-width: 0; }
 .active-device-pill {
-  font-size: 11px; color: var(--ink-2);
+  display: inline-flex; align-items: center; gap: 5px;
+  font: inherit; font-size: 11px; color: var(--ink-2);
   background: var(--bg-2); border: 1px solid var(--line);
-  padding: 3px 9px; border-radius: 99px;
-  max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 4px 8px 4px 7px; border-radius: 99px;
+  max-width: 156px; cursor: pointer;
+  transition: background 120ms, border-color 120ms, color 120ms;
 }
+.active-device-pill:hover,
+.active-device-pill[aria-expanded="true"] {
+  background: var(--hover);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.device-pill-ico,
+.device-pill-chev {
+  width: 13px; height: 13px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round;
+  opacity: .8;
+}
+.device-pill-chev { width: 11px; height: 11px; opacity: .65; transition: transform 120ms; }
+.active-device-pill[aria-expanded="true"] .device-pill-chev { transform: rotate(180deg); }
+.device-pill-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.device-popover {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  width: 248px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(0,0,0,.38);
+  z-index: 60;
+  overflow: hidden;
+}
+.device-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 7px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.device-popover-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.device-opt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms;
+}
+.device-opt:hover { background: var(--hover); }
+.device-opt.active { background: var(--accent-quiet); color: var(--ink); }
+.device-opt.offline { opacity: .62; }
+.device-opt-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.device-opt-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.device-opt-meta { font-size: 10.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.device-opt-check {
+  width: 14px; height: 14px; flex: none;
+  color: var(--accent);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .vol-range { width: 82px; accent-color: var(--accent); cursor: pointer; }
 
 /* ---- Toasts ---- */

@@ -70,6 +70,12 @@
       localReady: "ffplay Ready",
       localUnavailable: "ffplay not found",
       playersOnline: "{online} / {total} online",
+      selectDevice: "Output Device",
+      statePlaying: "Playing",
+      stateIdle: "Idle",
+      stateOffline: "Offline",
+      switchedDeviceToast: "Output: {name}",
+      noDevices: "No playback devices found",
     },
     "zh-CN": {
       appTitle: "音乐",
@@ -141,6 +147,12 @@
       localReady: "ffplay 就绪",
       localUnavailable: "未检测到 ffplay",
       playersOnline: "{online} / {total} 台在线",
+      selectDevice: "选择播放设备",
+      statePlaying: "播放中",
+      stateIdle: "空闲",
+      stateOffline: "离线",
+      switchedDeviceToast: "已切换播放设备：{name}",
+      noDevices: "暂无可用播放设备",
     },
   };
 
@@ -176,6 +188,7 @@
     searchResults: null,
     tickElapsed: 0,
     volTimer: null,
+    devicePopoverOpen: false,
   };
 
   function tr(key, vars = {}) {
@@ -289,19 +302,59 @@
     const box = $("playerList");
     if (!state.players.length) {
       box.innerHTML = `<div class="muted" style="padding:4px">—</div>`;
+    } else {
+      box.innerHTML = state.players.map((p) => {
+        const active = p.player_id === state.activeId;
+        const dotCls = p.state === "playing" ? "playing" : (p.available ? "avail" : "");
+        const tag = p.kind === "local" ? tr("localTag") : tr("remoteTag");
+        return `
+          <button class="player-item${active ? " active" : ""}" data-pid="${esc(p.player_id)}" type="button">
+            <span class="dot ${dotCls}"></span>
+            <span class="player-item-name">${esc(p.name)}</span>
+            <span class="player-item-tag">${esc(tag)}</span>
+          </button>`;
+      }).join("");
+    }
+
+    const popBox = $("popoverPlayerList");
+    if (!popBox) return;
+    if (!state.players.length) {
+      popBox.innerHTML = `<div class="muted" style="padding:10px;text-align:center;font-size:11.5px">${esc(tr("noDevices"))}</div>`;
       return;
     }
-    box.innerHTML = state.players.map((p) => {
+    popBox.innerHTML = state.players.map((p) => {
       const active = p.player_id === state.activeId;
       const dotCls = p.state === "playing" ? "playing" : (p.available ? "avail" : "");
       const tag = p.kind === "local" ? tr("localTag") : tr("remoteTag");
+      const stLabel = !p.available ? tr("stateOffline") : (p.state === "playing" ? tr("statePlaying") : tr("stateIdle"));
       return `
-        <button class="player-item${active ? " active" : ""}" data-pid="${esc(p.player_id)}" type="button">
+        <button class="device-opt${active ? " active" : ""}${!p.available ? " offline" : ""}" data-pid="${esc(p.player_id)}" role="option" aria-selected="${active ? "true" : "false"}" type="button">
           <span class="dot ${dotCls}"></span>
-          <span class="player-item-name">${esc(p.name)}</span>
-          <span class="player-item-tag">${esc(tag)}</span>
+          <span class="device-opt-main">
+            <span class="device-opt-name">${esc(p.name)}</span>
+            <span class="device-opt-meta">${esc(tag)} · ${esc(stLabel)}</span>
+          </span>
+          <span class="device-opt-check">${active ? "✓" : ""}</span>
         </button>`;
     }).join("");
+  }
+
+  function setDevicePopoverOpen(open) {
+    state.devicePopoverOpen = Boolean(open);
+    const pop = $("devicePopover");
+    const btn = $("pbDevicePill");
+    if (pop) pop.hidden = !state.devicePopoverOpen;
+    if (btn) btn.setAttribute("aria-expanded", state.devicePopoverOpen ? "true" : "false");
+  }
+
+  function selectPlayerById(pid) {
+    if (!pid) return;
+    const found = state.players.find((p) => p.player_id === pid);
+    state.activeId = pid;
+    setDevicePopoverOpen(false);
+    sendControl("select_player", pid).then((ok) => {
+      if (ok && found) toast(tr("switchedDeviceToast", { name: found.name }));
+    });
   }
 
   function renderPlayerBar() {
@@ -313,7 +366,8 @@
     $("pbTitle").textContent = trk && trk.name ? trk.name : tr("idleTitle");
     const sub = trk ? [trk.artist, trk.album].filter(Boolean).join(" · ") : "";
     $("pbSub").textContent = sub || tr("idleSub");
-    $("pbDevicePill").textContent = p ? p.name : "—";
+    $("pbDeviceLabel").textContent = p ? p.name : "—";
+    $("pbDevicePill").title = p ? `${tr("selectDevice")}: ${p.name}` : tr("selectDevice");
 
     $("pbPlayIcon").innerHTML = playing
       ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'
@@ -597,8 +651,10 @@
         index,
       });
       await syncState({ withQueue: true });
+      return true;
     } catch (e) {
       toast(e.message, true);
+      return false;
     }
   }
 
@@ -618,9 +674,35 @@
   $("playerList").onclick = (e) => {
     const btn = e.target.closest("[data-pid]");
     if (!btn) return;
-    state.activeId = btn.dataset.pid;
-    sendControl("select_player", state.activeId);
+    selectPlayerById(btn.dataset.pid);
   };
+
+  $("pbDevicePill").onclick = (e) => {
+    e.stopPropagation();
+    const next = !state.devicePopoverOpen;
+    setDevicePopoverOpen(next);
+    if (next) void syncState();
+  };
+
+  $("popoverPlayerList").onclick = (e) => {
+    const btn = e.target.closest("[data-pid]");
+    if (!btn) return;
+    selectPlayerById(btn.dataset.pid);
+  };
+
+  $("popoverRefreshPlayersBtn").onclick = (e) => {
+    e.stopPropagation();
+    void syncState();
+  };
+
+  document.addEventListener("click", (e) => {
+    if (!state.devicePopoverOpen) return;
+    if (!e.target.closest("#devicePicker")) setDevicePopoverOpen(false);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.devicePopoverOpen) setDevicePopoverOpen(false);
+  });
 
   $("sidePlaylistList").onclick = (e) => {
     const btn = e.target.closest("[data-open-pl]");
