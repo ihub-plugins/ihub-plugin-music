@@ -1,6 +1,6 @@
 {
   "id": "music",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "name": {
     "en": "Music",
     "zh-CN": "音乐"
@@ -10,12 +10,16 @@
     "zh-CN": "接入 Music Assistant，在信息桌面与面板中加载歌单、搜索曲库，支持本机播放与局域网设备遥控。"
   },
   "icon": "music",
-  "command": ["./music"],
+  "command": [
+    "./music"
+  ],
   "transport": "auto",
   "panel": "panel",
   "cache_ttl_seconds": 15,
   "idle_timeout_seconds": 30,
-  "api_prefixes": ["/api/music"],
+  "api_prefixes": [
+    "/api/music"
+  ],
   "tiles": [
     {
       "id": "cells",
