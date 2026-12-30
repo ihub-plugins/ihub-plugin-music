@@ -161,9 +161,9 @@ func NewHandler(apps ...*App) http.Handler {
 	mux.HandleFunc("GET /api/settings", func(w http.ResponseWriter, r *http.Request) {
 		lang := kit.ConfiguredLocale()
 		kit.WriteJSON(w, http.StatusOK, map[string]any{
-			"ok":         true,
+			"ok":          true,
 			"ui_language": lang,
-			"settings":   map[string]any{"ui_language": lang},
+			"settings":    map[string]any{"ui_language": lang},
 		})
 	})
 	mux.HandleFunc("GET /tile/cells", func(w http.ResponseWriter, r *http.Request) {
@@ -529,4 +529,3 @@ func NewHandler(apps ...*App) http.Handler {
 
 	return mux
 }
-

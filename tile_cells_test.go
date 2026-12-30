@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -52,7 +53,7 @@ func TestTileCellsAlwaysReturnsMusicPlayerBaselineCard(t *testing.T) {
 	})
 
 	t.Run("idle_with_players", func(t *testing.T) {
-		root := setupTempEnv(t)
+		_ = setupTempEnv(t)
 		m := newMockMA(t)
 		m.mu.Lock()
 		for _, p := range m.players {
@@ -60,17 +61,19 @@ func TestTileCellsAlwaysReturnsMusicPlayerBaselineCard(t *testing.T) {
 		}
 		m.mu.Unlock()
 		m.configureCreds(t)
-		_ = os.WriteFile(root+"/settings.json", []byte(`{"plugins":{"music":{"local_audio_enabled":false}}}`), 0o644)
+		_ = os.MkdirAll(musicDataDir(), 0o755)
+		os.WriteFile(filepath.Join(musicDataDir(), "config.json"), []byte(`{"plugins":{"music":{"local_audio_enabled":false}}}`), 0o644)
 		app := NewApp()
 		defer app.Close()
 		assertMusicPlayerCell(t, NewHandler(app), baseline)
 	})
 
 	t.Run("playing", func(t *testing.T) {
-		root := setupTempEnv(t)
+		_ = setupTempEnv(t)
 		m := newMockMA(t)
 		m.configureCreds(t)
-		_ = os.WriteFile(root+"/settings.json", []byte(`{"plugins":{"music":{"local_audio_enabled":false}}}`), 0o644)
+		_ = os.MkdirAll(musicDataDir(), 0o755)
+		os.WriteFile(filepath.Join(musicDataDir(), "config.json"), []byte(`{"plugins":{"music":{"local_audio_enabled":false}}}`), 0o644)
 		app := NewApp()
 		defer app.Close()
 		assertMusicPlayerCell(t, NewHandler(app), baseline)

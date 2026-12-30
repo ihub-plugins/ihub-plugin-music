@@ -3,8 +3,8 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/ecdh"
 	"crypto/cipher"
+	"crypto/ecdh"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
@@ -314,11 +314,11 @@ func (in *wsInbox) next(timeout time.Duration) (wsInMsg, error) {
 }
 
 type spSession struct {
-	ctx     context.Context
-	conn    *websocket.Conn
-	sendCS  *noiseCipher
-	sendMu  sync.Mutex
-	bridge  *SendspinBridge
+	ctx    context.Context
+	conn   *websocket.Conn
+	sendCS *noiseCipher
+	sendMu sync.Mutex
+	bridge *SendspinBridge
 }
 
 func (sess *spSession) sendCtrl(obj any) error {
@@ -363,23 +363,23 @@ func (sess *spSession) sendTime() {
 }
 
 type SendspinBridge struct {
-	mu          sync.Mutex
-	state       *stateStore
-	sink        *PcmSink
-	volume      int
-	muted       bool
-	connected   bool
-	maPlayerID  string
-	lastError   string
-	started     bool
-	currentURL  string
+	mu           sync.Mutex
+	state        *stateStore
+	sink         *PcmSink
+	volume       int
+	muted        bool
+	connected    bool
+	maPlayerID   string
+	lastError    string
+	started      bool
+	currentURL   string
 	currentToken string
-	cancel      context.CancelFunc
-	reconnectCh chan struct{}
-	runWG       sync.WaitGroup
-	activeSess  *spSession
-	ffplayBin   string
-	createdMono time.Time
+	cancel       context.CancelFunc
+	reconnectCh  chan struct{}
+	runWG        sync.WaitGroup
+	activeSess   *spSession
+	ffplayBin    string
+	createdMono  time.Time
 }
 
 func NewSendspinBridge(state *stateStore) *SendspinBridge {
@@ -710,7 +710,7 @@ func (b *SendspinBridge) connectOnce(ctx context.Context, serverURL, token strin
 		return err
 	}
 	if _, err := writeJSONText(ctx, conn, map[string]any{
-		"type": "noise/handshake",
+		"type":    "noise/handshake",
 		"payload": map[string]any{"data": b64uEnc(msg2Bytes)},
 	}); err != nil {
 		return err
@@ -831,10 +831,10 @@ func (b *SendspinBridge) connectOnce(ctx context.Context, serverURL, token strin
 					if err := sess.sendCtrl(map[string]any{
 						"type": "client/hello",
 						"payload": map[string]any{
-							"name":                    sendspinName,
-							"supported_roles":         []string{"player@v1", "controller@v1", "metadata@v1"},
-							"supported_pair_methods":  map[string]any{},
-							"unpaired_access":         map[string]any{"enabled": true},
+							"name":                   sendspinName,
+							"supported_roles":        []string{"player@v1", "controller@v1", "metadata@v1"},
+							"supported_pair_methods": map[string]any{},
+							"unpaired_access":        map[string]any{"enabled": true},
 							"device_info": map[string]any{
 								"product_name": "ihub Music", "manufacturer": "ihub", "software_version": "0.1.1",
 							},
@@ -843,8 +843,8 @@ func (b *SendspinBridge) connectOnce(ctx context.Context, serverURL, token strin
 									{"codec": "pcm", "channels": 2, "sample_rate": 48000, "bit_depth": 16},
 									{"codec": "pcm", "channels": 2, "sample_rate": 44100, "bit_depth": 16},
 								},
-								"buffer_capacity":     4194304,
-								"supported_commands":  []string{"volume", "mute"},
+								"buffer_capacity":    4194304,
+								"supported_commands": []string{"volume", "mute"},
 							},
 						},
 					}); err != nil {

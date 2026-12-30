@@ -3,8 +3,8 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"net/http"
 	"io"
+	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -60,7 +60,8 @@ func TestNormalizeURLAndCredentials(t *testing.T) {
 		"server_url": "cfg.example:8095", "search_limit": 999, "wall_playlist_limit": 1, "default_player": "plX",
 	}}}
 	sb, _ := json.Marshal(settings)
-	_ = os.WriteFile(filepath.Join(root, "settings.json"), sb, 0o644)
+	_ = os.MkdirAll(musicDataDir(), 0o755)
+	os.WriteFile(filepath.Join(musicDataDir(), "config.json"), sb, 0o644)
 	// Remove URL from .env to hit settings.json fallback.
 	uNil := (*string)(nil)
 	empty := ""

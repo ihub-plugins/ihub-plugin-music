@@ -26,12 +26,12 @@ type sinkSession struct {
 }
 
 type PcmSink struct {
-	mu        sync.Mutex
-	sess      *sinkSession
-	bitDepth  int
-	lastWrite atomic.Int64
+	mu         sync.Mutex
+	sess       *sinkSession
+	bitDepth   int
+	lastWrite  atomic.Int64
 	getVolMute func() (int, bool)
-	ffplayBin string // optional override (tests)
+	ffplayBin  string // optional override (tests)
 }
 
 func newPcmSink(getVolMute func() (int, bool)) *PcmSink {

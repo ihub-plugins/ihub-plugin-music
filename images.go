@@ -10,9 +10,9 @@ import (
 )
 
 type imageEntry struct {
-	data  []byte
-	mime  string
-	ts    time.Time
+	data []byte
+	mime string
+	ts   time.Time
 }
 
 type ImageRegistry struct {

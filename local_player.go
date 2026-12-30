@@ -43,22 +43,22 @@ type lpProc struct {
 }
 
 type LocalMacPlayer struct {
-	mu        sync.Mutex
-	client    *MAClient
-	state     *stateStore
-	queue     []map[string]any
-	index     int
-	stateStr  string
-	volume    int
-	muted     bool
-	shuffle   bool
-	repeat    string
-	elapsedBase  float64
-	startedMono  time.Time
-	proc      *lpProc
-	gen       int
-	lastError string
-	ffplayBin string // optional override (tests)
+	mu          sync.Mutex
+	client      *MAClient
+	state       *stateStore
+	queue       []map[string]any
+	index       int
+	stateStr    string
+	volume      int
+	muted       bool
+	shuffle     bool
+	repeat      string
+	elapsedBase float64
+	startedMono time.Time
+	proc        *lpProc
+	gen         int
+	lastError   string
+	ffplayBin   string // optional override (tests)
 }
 
 func NewLocalMacPlayer(client *MAClient, state *stateStore) *LocalMacPlayer {

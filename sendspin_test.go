@@ -118,10 +118,10 @@ func equalBytes(a, b []byte) bool {
 // ---- Test-side independent Noise initiator ----
 
 type initNoise struct {
-	h   []byte
-	ck  []byte
-	cs  cipher.AEAD
-	n   uint64
+	h  []byte
+	ck []byte
+	cs cipher.AEAD
+	n  uint64
 }
 
 func (hi *initNoise) hkdf(ikm []byte, n int) [][]byte {
@@ -343,9 +343,9 @@ func waitCond(t *testing.T, desc string, timeout time.Duration, cond func() bool
 }
 
 type spMockServer struct {
-	m     *mockMA
-	hs    []*httptest.Server
-	hndl  chan *spTestHandle
+	m    *mockMA
+	hs   []*httptest.Server
+	hndl chan *spTestHandle
 }
 
 func newCombinedMAAndSPServer(t *testing.T, m *mockMA, expectedToken string) (string, chan *spTestHandle) {

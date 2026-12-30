@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"path/filepath"
 	"reflect"
 	"sort"
 	"strings"
@@ -17,14 +18,14 @@ import (
 )
 
 type schemaSpec struct {
-	TopKeys          []string          `json:"top_keys"`
-	Types            map[string]string `json:"types"`
-	PlayersItemKeys  []string          `json:"players_item_keys"`
-	ActivePlayerKeys []string          `json:"active_player_keys"`
-	TrackKeys        []string          `json:"track_keys"`
-	ConfigKeys       []string          `json:"config_keys"`
-	PlaylistsItemKeys []string         `json:"playlists_item_keys"`
-	ItemsItemKeys    []string          `json:"items_item_keys"`
+	TopKeys           []string          `json:"top_keys"`
+	Types             map[string]string `json:"types"`
+	PlayersItemKeys   []string          `json:"players_item_keys"`
+	ActivePlayerKeys  []string          `json:"active_player_keys"`
+	TrackKeys         []string          `json:"track_keys"`
+	ConfigKeys        []string          `json:"config_keys"`
+	PlaylistsItemKeys []string          `json:"playlists_item_keys"`
+	ItemsItemKeys     []string          `json:"items_item_keys"`
 }
 
 type cellSpec struct {
@@ -180,14 +181,15 @@ func assertSchema(t *testing.T, label string, obj map[string]any, spec schemaSpe
 }
 
 func TestAllMusicRoutesAgainstBaselines(t *testing.T) {
-	root := setupTempEnv(t)
+	_ = setupTempEnv(t)
 	b := loadBaselines(t)
 	m := newMockMA(t)
 	m.configureCreds(t)
 
 	// Disable local ffplay so remote baseline shapes are isolated; local provider tested separately.
 	cfgSettings := `{"plugins":{"music":{"local_audio_enabled":false}}}`
-	_ = os.WriteFile(root+"/settings.json", []byte(cfgSettings), 0o644)
+	_ = os.MkdirAll(musicDataDir(), 0o755)
+	os.WriteFile(filepath.Join(musicDataDir(), "config.json"), []byte(cfgSettings), 0o644)
 
 	app := NewApp()
 	defer app.Close()
@@ -534,7 +536,7 @@ func TestWallCardCellContract(t *testing.T) {
 }
 
 func TestWallSummaryBranchesAndUnauthenticated(t *testing.T) {
-	root := setupTempEnv(t)
+	_ = setupTempEnv(t)
 	m := newMockMA(t)
 	app := NewApp()
 	defer app.Close()
@@ -555,7 +557,8 @@ func TestWallSummaryBranchesAndUnauthenticated(t *testing.T) {
 	m.configureCreds(t)
 	// Remove Sendspin local entry from players by making default_player point to plremote001 and
 	// disable local audio so active resolves to plremote001.
-	_ = os.WriteFile(root+"/settings.json", []byte(`{"plugins":{"music":{"local_audio_enabled":false}}}`), 0o644)
+	_ = os.MkdirAll(musicDataDir(), 0o755)
+	os.WriteFile(filepath.Join(musicDataDir(), "config.json"), []byte(`{"plugins":{"music":{"local_audio_enabled":false}}}`), 0o644)
 	_, _, raw = doReq(t, h, "GET", "/tile/cells", nil, "X-IHub-Locale", "en")
 	cell = decodeObj(t, raw)["cells"].([]any)[0].(map[string]any)
 	if cell["title"] != "Music" || cell["status"] != "ok" || !strings.HasPrefix(asString(cell["summary"]), "Playing: Track 1") {

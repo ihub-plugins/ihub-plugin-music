@@ -28,9 +28,9 @@ type callOptions struct {
 
 type callOpt func(*callOptions)
 
-func withServerURL(u string) callOpt     { return func(o *callOptions) { o.serverURL = u } }
-func withToken(t string) callOpt         { return func(o *callOptions) { o.token = t; o.tokenSet = true } }
-func withoutAuth() callOpt               { return func(o *callOptions) { o.requireAuth = false } }
+func withServerURL(u string) callOpt      { return func(o *callOptions) { o.serverURL = u } }
+func withToken(t string) callOpt          { return func(o *callOptions) { o.token = t; o.tokenSet = true } }
+func withoutAuth() callOpt                { return func(o *callOptions) { o.requireAuth = false } }
 func withTimeout(d time.Duration) callOpt { return func(o *callOptions) { o.timeout = d } }
 
 type MAClient struct {
@@ -760,4 +760,3 @@ func (c *MAClient) openAudioStream(ctx context.Context, provider, itemID, rangeH
 	}
 	return resp, ctype, nil
 }
-

@@ -122,11 +122,11 @@ func updateDotEnv(path string, updates map[string]*string) error {
 }
 
 type PluginConfig struct {
-	ServerURL          string `json:"server_url"`
-	DefaultPlayer      string `json:"default_player"`
-	LocalAudioEnabled  bool   `json:"local_audio_enabled"`
-	SearchLimit        int    `json:"search_limit"`
-	WallPlaylistLimit  int    `json:"wall_playlist_limit"`
+	ServerURL         string `json:"server_url"`
+	DefaultPlayer     string `json:"default_player"`
+	LocalAudioEnabled bool   `json:"local_audio_enabled"`
+	SearchLimit       int    `json:"search_limit"`
+	WallPlaylistLimit int    `json:"wall_playlist_limit"`
 }
 
 func readPluginConfig() PluginConfig {
@@ -137,7 +137,7 @@ func readPluginConfig() PluginConfig {
 		SearchLimit:       20,
 		WallPlaylistLimit: 12,
 	}
-	data, err := os.ReadFile(filepath.Join(kit.ConfigRoot(), "settings.json"))
+	data, err := os.ReadFile(filepath.Join(musicDataDir(), "config.json"))
 	if err != nil {
 		return cfg
 	}
@@ -314,7 +314,8 @@ func toFloat(v any) (float64, bool) {
 	case int64:
 		return float64(n), true
 	case json.Number:
-		f, err := n.Float64(); return f, err == nil
+		f, err := n.Float64()
+		return f, err == nil
 	case string:
 		f, err := strconv.ParseFloat(strings.TrimSpace(n), 64)
 		return f, err == nil
@@ -345,22 +346,10 @@ func asBool(v any) bool {
 }
 
 func hostTheme() string {
-	root := kit.ConfigRoot()
-	if data, err := os.ReadFile(filepath.Join(root, "wall.yaml")); err == nil {
-		re := regexp.MustCompile(`(?mi)^\s*theme\s*:\s*['"]?(light|dark)['"]?\s*$`)
+	if data, err := os.ReadFile(filepath.Join(kit.ConfigRoot(), "ihub.yaml")); err == nil {
+		re := regexp.MustCompile(`(?mi)^\s*theme\s*:\s*['"]?(light|dark)['"]?\s*(?:#.*)?$`)
 		if m := re.FindSubmatch(data); m != nil {
 			return strings.ToLower(string(m[1]))
-		}
-	}
-	if data, err := os.ReadFile(filepath.Join(root, "settings.json")); err == nil {
-		obj := map[string]any{}
-		if json.Unmarshal(data, &obj) == nil {
-			for _, k := range []string{"theme", "ui_theme", "color_scheme"} {
-				v := strings.ToLower(asString(obj[k]))
-				if v == "light" || v == "dark" {
-					return v
-				}
-			}
 		}
 	}
 	return ""

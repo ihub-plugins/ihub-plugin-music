@@ -264,23 +264,23 @@ func (a *App) buildStatePayload(ctx context.Context, locale, playerID string, in
 		activeID = asString(active["player_id"])
 	}
 	return map[string]any{
-		"ok":                true,
-		"configured":        configured,
-		"authenticated":     authOK,
-		"reachable":         reachable,
-		"server_url":        serverURL,
-		"server_name":       asString(serverInfo["name"]),
-		"server_version":    asString(serverInfo["server_version"]),
-		"current_user":      currentUser,
+		"ok":                 true,
+		"configured":         configured,
+		"authenticated":      authOK,
+		"reachable":          reachable,
+		"server_url":         serverURL,
+		"server_name":        asString(serverInfo["name"]),
+		"server_version":     asString(serverInfo["server_version"]),
+		"current_user":       currentUser,
 		"sendspin_connected": a.sendspin.isConnected(),
-		"error":             errMsg,
-		"local_available":   a.local.available(),
-		"active_player_id":  activeID,
-		"active_player":     activeVal,
-		"cover_data_uri":    coverDataURI,
-		"players":           players,
-		"queue":             queue,
-		"ts":                roundFloat(float64(time.Now().UnixMilli())/1000.0, 2),
+		"error":              errMsg,
+		"local_available":    a.local.available(),
+		"active_player_id":   activeID,
+		"active_player":      activeVal,
+		"cover_data_uri":     coverDataURI,
+		"players":            players,
+		"queue":              queue,
+		"ts":                 roundFloat(float64(time.Now().UnixMilli())/1000.0, 2),
 	}
 }
 
@@ -315,23 +315,23 @@ func parseURIParts(uri string) (string, string, string) {
 }
 
 type playRequest struct {
-	URI           string
-	MediaType     string
-	ItemID        string
-	Provider      string
+	URI            string
+	MediaType      string
+	ItemID         string
+	Provider       string
 	StreamProvider string
-	StreamItemID  string
-	Name          string
-	Artist        string
-	Album         string
-	Duration      int
-	ImageRef      string
-	ImageURL      string
-	PlayerID      string
-	Option        string
-	StartItem     string
-	StartIndex    int
-	Shuffle       *bool
+	StreamItemID   string
+	Name           string
+	Artist         string
+	Album          string
+	Duration       int
+	ImageRef       string
+	ImageURL       string
+	PlayerID       string
+	Option         string
+	StartItem      string
+	StartIndex     int
+	Shuffle        *bool
 }
 
 func parsePlayRequest(m map[string]any) playRequest {
@@ -769,29 +769,29 @@ func (a *App) buildCell(ctx context.Context, locale string) map[string]any {
 		activeData = active
 	}
 	embedData := map[string]any{
-		"authenticated":     auth,
-		"reachable":         reachable,
-		"server_url":        state["server_url"],
-		"error":             state["error"],
-		"active_player_id":  state["active_player_id"],
-		"active_player":     activeData,
-		"cover_data_uri":    state["cover_data_uri"],
-		"players":           playersOut,
-		"playlists":         playlists,
-		"labels":            labels,
-		"theme_hint":        hostTheme(),
+		"authenticated":    auth,
+		"reachable":        reachable,
+		"server_url":       state["server_url"],
+		"error":            state["error"],
+		"active_player_id": state["active_player_id"],
+		"active_player":    activeData,
+		"cover_data_uri":   state["cover_data_uri"],
+		"players":          playersOut,
+		"playlists":        playlists,
+		"labels":           labels,
+		"theme_hint":       hostTheme(),
 	}
 	return map[string]any{
-		"id":         "music.player",
-		"title":      t(locale, "tile.player.title"),
-		"status":     statusStr,
-		"summary":    summary,
-		"href":       "/?tool=music",
-		"zone":       "status",
-		"order":      35,
+		"id":          "music.player",
+		"title":       t(locale, "tile.player.title"),
+		"status":      statusStr,
+		"summary":     summary,
+		"href":        "/?tool=music",
+		"zone":        "status",
+		"order":       35,
 		"stale_after": 60,
-		"source":     "music",
-		"updated_at": time.Now().Unix(),
+		"source":      "music",
+		"updated_at":  time.Now().Unix(),
 		"embed": map[string]any{
 			"html":   wallCardHTML,
 			"height": 340,
@@ -799,4 +799,3 @@ func (a *App) buildCell(ctx context.Context, locale string) map[string]any {
 		},
 	}
 }
-

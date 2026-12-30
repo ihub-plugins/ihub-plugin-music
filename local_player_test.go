@@ -64,7 +64,7 @@ func TestLocalFFplayQueueAndBusyLifecycle(t *testing.T) {
 
 	// next / previous / play_index / shuffle / repeat / volume / mute.
 	for _, tc := range []struct {
-		body map[string]any
+		body    map[string]any
 		wantIdx float64
 	}{
 		{map[string]any{"action": "next"}, 1},
@@ -147,7 +147,7 @@ func TestSignalShutdownCleansUpFFplayAndWS(t *testing.T) {
 			if _, err := saveCredentials(&u, &tok); err != nil {
 				t.Fatal(err)
 			}
-		
+
 			cmd := exec.Command(os.Args[0], "-test.run=^TestSignalShutdownCleansUpFFplayAndWS$")
 			cmd.Env = append(os.Environ(),
 				"IHUB_MUSIC_SIGNAL_HELPER=1",

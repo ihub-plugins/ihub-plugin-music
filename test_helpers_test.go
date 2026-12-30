@@ -60,14 +60,14 @@ type mockMA struct {
 
 func sampleMedia(id, name, mediaType string) map[string]any {
 	return map[string]any{
-		"item_id":   id,
-		"provider":  "library",
-		"uri":       "library://" + mediaType + "/" + id,
+		"item_id":    id,
+		"provider":   "library",
+		"uri":        "library://" + mediaType + "/" + id,
 		"media_type": mediaType,
-		"name":      name,
-		"duration":  180,
-		"artists":   []any{map[string]any{"name": "Artist " + id}},
-		"album":     map[string]any{"name": "Album"},
+		"name":       name,
+		"duration":   180,
+		"artists":    []any{map[string]any{"name": "Artist " + id}},
+		"album":      map[string]any{"name": "Album"},
 		"provider_mappings": []any{
 			map[string]any{"provider_instance": "netease--1", "provider_domain": "netease", "item_id": "s" + id, "available": true},
 		},
