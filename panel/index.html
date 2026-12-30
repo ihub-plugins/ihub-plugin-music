@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music — Music Assistant</title>
+  <link rel="stylesheet" href="/api/music/assets/style.css?v=4">
+  <script src="/api/music/assets/app.js?v=4" defer></script>
+</head>
+<body>
+  <div class="app">
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">♪</div>
+          <div class="brand-text">
+            <div class="brand-name" data-t="appTitle">Music</div>
+            <div class="brand-sub" id="connStatus">Music Assistant</div>
+          </div>
+          <button id="settingsBtn" class="icon-btn" type="button" title="Connection settings">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+
+        <nav class="nav" id="navMenu">
+          <button class="nav-item active" data-view="playlists" type="button">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h7"/><path d="M18 14v5a2 2 0 1 1-2-2"/></svg>
+            <span data-t="navPlaylists">Playlists</span>
+          </button>
+          <button class="nav-item" data-view="search" type="button">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M20 20l-4.2-4.2"/></svg>
+            <span data-t="navSearch">Search</span>
+          </button>
+          <button class="nav-item" data-view="recent" type="button">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z"/><path d="M12 8v4.5l3 1.8"/></svg>
+            <span data-t="navRecent">Recent</span>
+          </button>
+          <button class="nav-item" data-view="queue" type="button">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+            <span data-t="navQueue">Queue</span>
+            <span class="nav-badge" id="navQueueCount" hidden>0</span>
+          </button>
+        </nav>
+
+        <div class="side-section">
+          <div class="side-label">
+            <span data-t="playersLabel">Players</span>
+            <button id="refreshPlayersBtn" class="mini-icon-btn" type="button" title="Refresh">↻</button>
+          </div>
+          <div class="player-list" id="playerList"></div>
+        </div>
+
+        <div class="side-section side-playlists">
+          <div class="side-label">
+            <span data-t="playlistsLabel">My Playlists</span>
+          </div>
+          <div class="side-pl-list" id="sidePlaylistList"></div>
+        </div>
+      </aside>
+
+      <!-- Main Stage -->
+      <main class="main">
+        <header class="topbar">
+          <div class="search-form" id="globalSearchForm">
+            <svg class="icon search-ico" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M20 20l-4.2-4.2"/></svg>
+            <input id="globalSearchInput" class="search-input" type="text" autocomplete="off" spellcheck="false" />
+            <button id="clearSearchBtn" class="mini-icon-btn" type="button" hidden>✕</button>
+            <button id="globalSearchBtn" class="btn btn-sm" type="button" data-t="navSearch">Search</button>
+          </div>
+          <div class="topbar-actions">
+            <button id="refreshBtn" class="btn btn-sm" type="button" data-t="refresh">Refresh</button>
+            <button id="connectBannerBtn" class="btn btn-sm btn-primary" type="button" hidden data-t="connectBtn">Connect</button>
+          </div>
+        </header>
+
+        <div class="stage" id="stage">
+          <!-- Auth / Connection Card -->
+          <section class="setup-stage" id="setupStage" hidden>
+            <div class="setup-card">
+              <div class="setup-top">
+                <div class="setup-badge" id="setupBadge">♪ Music Assistant</div>
+                <span class="conn-pill" id="setupConnPill" hidden></span>
+              </div>
+
+              <!-- Connected Status Summary (shown when already authenticated) -->
+              <div class="conn-summary" id="connSummary" hidden>
+                <div class="conn-title-row">
+                  <h2 id="connServerTitle">Music Assistant</h2>
+                  <span class="muted" id="connServerVer"></span>
+                </div>
+                <div class="conn-meta-grid">
+                  <div class="conn-kv">
+                    <span class="conn-k" data-t="serverUrlLabel">Server URL</span>
+                    <span class="conn-v mono" id="connUrlVal">—</span>
+                  </div>
+                  <div class="conn-kv">
+                    <span class="conn-k" data-t="accountLabel">Account</span>
+                    <span class="conn-v" id="connUserVal">—</span>
+                  </div>
+                  <div class="conn-kv">
+                    <span class="conn-k" data-t="localAudioLabel">Local Audio</span>
+                    <span class="conn-v" id="connLocalVal">—</span>
+                  </div>
+                  <div class="conn-kv">
+                    <span class="conn-k" data-t="playersLabel">Players</span>
+                    <span class="conn-v" id="connPlayersVal">—</span>
+                  </div>
+                </div>
+                <div class="conn-actions">
+                  <button id="connBackBtn" class="btn btn-primary" type="button" data-t="backToLibrary">Back to Library</button>
+                  <button id="connTestBtn" class="btn" type="button" data-t="testConn">Test</button>
+                  <button id="connToggleFormBtn" class="btn" type="button" data-t="switchCreds">Switch Account</button>
+                  <button id="connLogoutBtn" class="btn btn-danger" type="button" data-t="signOut">Sign Out</button>
+                </div>
+              </div>
+
+              <!-- Login / Token Form (always open when logged out; collapsible when logged in) -->
+              <div class="setup-auth-box" id="setupAuthBox">
+                <div class="setup-auth-head" id="setupUnauthHead">
+                  <h2 data-t="setupTitle">Connect to Music Assistant</h2>
+                  <p class="muted" id="setupDetected"></p>
+                </div>
+                <div class="setup-tabs">
+                  <button class="seg-btn active" id="tabAuthLogin" type="button" data-t="authLoginTab">Username &amp; Password</button>
+                  <button class="seg-btn" id="tabAuthToken" type="button" data-t="authTokenTab">Access Token</button>
+                </div>
+                <div id="setupForm" class="setup-form">
+                  <label class="field">
+                    <span data-t="serverUrlLabel">Server URL</span>
+                    <input id="cfgUrl" class="input" type="text" autocomplete="off" placeholder="http://192.168.128.115:8095" />
+                  </label>
+                  <div id="authLoginGroup" class="setup-form">
+                    <label class="field">
+                      <span data-t="usernameLabel">Username</span>
+                      <input id="cfgUser" class="input" type="text" autocomplete="username" />
+                    </label>
+                    <label class="field">
+                      <span data-t="passwordLabel">Password</span>
+                      <input id="cfgPass" class="input" type="password" autocomplete="current-password" />
+                    </label>
+                  </div>
+                  <div id="authTokenGroup" hidden>
+                    <label class="field">
+                      <span data-t="tokenLabel">Long-Lived Access Token</span>
+                      <input id="cfgToken" class="input" type="password" autocomplete="off" />
+                      <small class="muted" data-t="tokenHint">Generate in Music Assistant → Settings → Profile → Security.</small>
+                    </label>
+                  </div>
+                  <div class="setup-err" id="setupError" hidden></div>
+                  <div class="setup-actions">
+                    <button id="setupSaveBtn" class="btn btn-primary" type="button" data-t="connectBtn">Connect</button>
+                    <button id="setupCancelBtn" class="btn" type="button" hidden data-t="cancel">Cancel</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Playlists Grid View -->
+          <section class="view" id="viewPlaylists" hidden>
+            <div class="view-head">
+              <h2 data-t="navPlaylists">Playlists</h2>
+              <span class="muted" id="playlistsMeta"></span>
+            </div>
+            <div class="pl-grid" id="playlistGrid"></div>
+          </section>
+
+          <!-- Playlist Detail View -->
+          <section class="view" id="viewPlaylistDetail" hidden>
+            <div class="pl-hero">
+              <button id="backToPlaylistsBtn" class="btn btn-sm" type="button">← <span data-t="back">Back</span></button>
+              <div class="pl-hero-body">
+                <div class="pl-hero-art" id="plHeroArt"><span>♫</span></div>
+                <div class="pl-hero-info">
+                  <div class="eyebrow" data-t="playlistEyebrow">Playlist</div>
+                  <h2 id="plHeroTitle"></h2>
+                  <div class="muted" id="plHeroSub"></div>
+                  <div class="hero-btns">
+                    <button id="plPlayAllBtn" class="btn btn-primary" type="button">▶ <span data-t="playAll">Play All</span></button>
+                    <button id="plShuffleBtn" class="btn" type="button">⇄ <span data-t="shufflePlay">Shuffle</span></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="track-table" id="plTrackTable"></div>
+          </section>
+
+          <!-- Search View -->
+          <section class="view" id="viewSearch" hidden>
+            <div class="view-head">
+              <h2 id="searchHeading" data-t="navSearch">Search</h2>
+              <div class="chips" id="searchTypeChips">
+                <button class="chip active" data-type="all" type="button" data-t="typeAll">All</button>
+                <button class="chip" data-type="track" type="button" data-t="typeTrack">Tracks</button>
+                <button class="chip" data-type="playlist" type="button" data-t="typePlaylist">Playlists</button>
+                <button class="chip" data-type="album" type="button" data-t="typeAlbum">Albums</button>
+                <button class="chip" data-type="artist" type="button" data-t="typeArtist">Artists</button>
+              </div>
+            </div>
+            <div id="searchResultsBody"></div>
+          </section>
+
+          <!-- Recently Played View -->
+          <section class="view" id="viewRecent" hidden>
+            <div class="view-head">
+              <h2 data-t="navRecent">Recently Played</h2>
+            </div>
+            <div class="track-table" id="recentTable"></div>
+          </section>
+
+          <!-- Queue View -->
+          <section class="view" id="viewQueue" hidden>
+            <div class="view-head">
+              <div>
+                <h2 data-t="navQueue">Queue</h2>
+                <span class="muted" id="queuePlayerLabel"></span>
+              </div>
+              <button id="clearQueueBtn" class="btn btn-sm" type="button" data-t="clearQueue">Clear Queue</button>
+            </div>
+            <div class="track-table" id="queueTable"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <!-- Persistent Bottom Player Bar -->
+    <footer class="playerbar">
+      <div class="pb-left">
+        <div class="pb-art" id="pbArt"><span>♪</span></div>
+        <div class="pb-meta">
+          <div class="pb-title" id="pbTitle" data-t="idleTitle">Nothing playing</div>
+          <div class="pb-sub" id="pbSub" data-t="idleSub">Select a playlist or search music</div>
+        </div>
+      </div>
+
+      <div class="pb-center">
+        <div class="pb-controls">
+          <button id="pbShuffleBtn" class="ctrl-btn" type="button" title="Shuffle">⇄</button>
+          <button id="pbPrevBtn" class="ctrl-btn" type="button" title="Previous">
+            <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+          </button>
+          <button id="pbPlayBtn" class="ctrl-btn main" type="button" title="Play / Pause">
+            <svg id="pbPlayIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button id="pbNextBtn" class="ctrl-btn" type="button" title="Next">
+            <svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+          </button>
+          <button id="pbRepeatBtn" class="ctrl-btn" type="button" title="Repeat">↻</button>
+        </div>
+        <div class="pb-progress">
+          <span class="time-num" id="pbElapsed">0:00</span>
+          <div class="seek-track" id="pbSeekTrack">
+            <div class="seek-bar"><div class="seek-fill" id="pbSeekFill"></div></div>
+          </div>
+          <span class="time-num" id="pbDuration">0:00</span>
+        </div>
+      </div>
+
+      <div class="pb-right">
+        <span class="active-device-pill" id="pbDevicePill">—</span>
+        <button id="pbMuteBtn" class="ctrl-btn stroke" type="button" title="Mute">
+          <svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path id="pbVolWave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        </button>
+        <input id="pbVolSlider" class="vol-range" type="range" min="0" max="100" value="75" />
+      </div>
+    </footer>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

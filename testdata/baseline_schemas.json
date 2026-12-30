@@ -1,0 +1,347 @@
+{
+  "status": {
+    "top_keys": [
+      "active_player",
+      "active_player_id",
+      "authenticated",
+      "configured",
+      "cover_data_uri",
+      "current_user",
+      "error",
+      "local_available",
+      "ok",
+      "players",
+      "queue",
+      "reachable",
+      "sendspin_connected",
+      "server_name",
+      "server_url",
+      "server_version",
+      "ts"
+    ],
+    "types": {
+      "ok": "bool",
+      "configured": "bool",
+      "authenticated": "bool",
+      "reachable": "bool",
+      "server_url": "string",
+      "server_name": "string",
+      "server_version": "string",
+      "current_user": "string",
+      "sendspin_connected": "bool",
+      "error": "string",
+      "local_available": "bool",
+      "active_player_id": "string",
+      "active_player": "object",
+      "cover_data_uri": "string",
+      "players": "array",
+      "queue": "array",
+      "ts": "number"
+    },
+    "players_item_keys": [
+      "available",
+      "current_index",
+      "current_track",
+      "duration",
+      "elapsed",
+      "enabled",
+      "kind",
+      "muted",
+      "name",
+      "player_id",
+      "provider",
+      "queue_items_count",
+      "repeat",
+      "shuffle",
+      "state",
+      "volume"
+    ],
+    "active_player_keys": [
+      "available",
+      "current_index",
+      "current_track",
+      "duration",
+      "elapsed",
+      "enabled",
+      "kind",
+      "muted",
+      "name",
+      "player_id",
+      "provider",
+      "queue_items_count",
+      "repeat",
+      "shuffle",
+      "state",
+      "volume"
+    ],
+    "track_keys": [
+      "album",
+      "artist",
+      "duration",
+      "favorite",
+      "image_ref",
+      "image_url",
+      "is_editable",
+      "item_id",
+      "media_type",
+      "name",
+      "owner",
+      "provider",
+      "stream_item_id",
+      "stream_provider",
+      "thumb_url",
+      "uri"
+    ]
+  },
+  "config": {
+    "top_keys": [
+      "config",
+      "configured",
+      "local_available",
+      "ok",
+      "reachable",
+      "server_name",
+      "server_url",
+      "server_version",
+      "token_set"
+    ],
+    "types": {
+      "ok": "bool",
+      "server_url": "string",
+      "token_set": "bool",
+      "configured": "bool",
+      "reachable": "bool",
+      "server_name": "string",
+      "server_version": "string",
+      "local_available": "bool",
+      "config": "object"
+    },
+    "config_keys": [
+      "default_player",
+      "local_audio_enabled",
+      "search_limit",
+      "server_url",
+      "wall_playlist_limit"
+    ]
+  },
+  "players": {
+    "top_keys": [
+      "active_player_id",
+      "ok",
+      "players",
+      "remote_error"
+    ],
+    "types": {
+      "ok": "bool",
+      "active_player_id": "string",
+      "players": "array",
+      "remote_error": "string"
+    },
+    "players_item_keys": [
+      "available",
+      "current_index",
+      "current_track",
+      "duration",
+      "elapsed",
+      "enabled",
+      "kind",
+      "muted",
+      "name",
+      "player_id",
+      "provider",
+      "queue_items_count",
+      "repeat",
+      "shuffle",
+      "state",
+      "volume"
+    ]
+  },
+  "playlists": {
+    "top_keys": [
+      "count",
+      "ok",
+      "playlists"
+    ],
+    "types": {
+      "ok": "bool",
+      "count": "int",
+      "playlists": "array"
+    },
+    "playlists_item_keys": [
+      "album",
+      "artist",
+      "duration",
+      "favorite",
+      "image_ref",
+      "image_url",
+      "is_editable",
+      "item_id",
+      "media_type",
+      "name",
+      "owner",
+      "provider",
+      "stream_item_id",
+      "stream_provider",
+      "thumb_url",
+      "uri"
+    ]
+  },
+  "recent": {
+    "top_keys": [
+      "count",
+      "items",
+      "ok"
+    ],
+    "types": {
+      "ok": "bool",
+      "count": "int",
+      "items": "array"
+    },
+    "items_item_keys": [
+      "album",
+      "artist",
+      "duration",
+      "favorite",
+      "image_ref",
+      "image_url",
+      "is_editable",
+      "item_id",
+      "media_type",
+      "name",
+      "owner",
+      "provider",
+      "stream_item_id",
+      "stream_provider",
+      "thumb_url",
+      "uri"
+    ]
+  },
+  "search": {
+    "top_keys": [
+      "albums",
+      "artists",
+      "media_type",
+      "ok",
+      "playlists",
+      "query",
+      "tracks"
+    ],
+    "types": {
+      "ok": "bool",
+      "query": "string",
+      "media_type": "string",
+      "tracks": "array",
+      "playlists": "array",
+      "albums": "array",
+      "artists": "array"
+    }
+  },
+  "queue": {
+    "top_keys": [
+      "count",
+      "items",
+      "ok"
+    ],
+    "types": {
+      "ok": "bool",
+      "count": "int",
+      "items": "array"
+    },
+    "items_item_keys": [
+      "album",
+      "artist",
+      "duration",
+      "favorite",
+      "image_ref",
+      "image_url",
+      "index",
+      "is_editable",
+      "item_id",
+      "media_type",
+      "name",
+      "owner",
+      "provider",
+      "queue_item_id",
+      "stream_item_id",
+      "stream_provider",
+      "thumb_url",
+      "uri"
+    ]
+  },
+  "cell": {
+    "cell_keys": [
+      "embed",
+      "href",
+      "id",
+      "order",
+      "source",
+      "stale_after",
+      "status",
+      "summary",
+      "title",
+      "updated_at",
+      "zone"
+    ],
+    "embed_keys": [
+      "data",
+      "height",
+      "html"
+    ],
+    "data_keys": [
+      "active_player",
+      "active_player_id",
+      "authenticated",
+      "cover_data_uri",
+      "error",
+      "labels",
+      "players",
+      "playlists",
+      "reachable",
+      "server_url",
+      "theme_hint"
+    ],
+    "labels_keys": [
+      "back",
+      "connect_btn",
+      "empty_playlists",
+      "empty_queue",
+      "empty_search",
+      "idle_sub",
+      "idle_title",
+      "loading",
+      "no_results",
+      "pass_placeholder",
+      "play_all",
+      "search_placeholder",
+      "setup_hint",
+      "setup_title",
+      "tab_playlists",
+      "tab_queue",
+      "tab_search",
+      "token_placeholder",
+      "tracks_unit",
+      "url_placeholder",
+      "use_login",
+      "use_token",
+      "user_placeholder"
+    ],
+    "playlist_item_keys": [
+      "item_id",
+      "media_type",
+      "name",
+      "owner",
+      "provider",
+      "thumb_url",
+      "uri"
+    ],
+    "player_item_keys": [
+      "available",
+      "kind",
+      "muted",
+      "name",
+      "player_id",
+      "state",
+      "volume"
+    ]
+  }
+}
