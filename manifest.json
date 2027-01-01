@@ -10,6 +10,7 @@
     "zh-CN": "接入 Music Assistant，在信息桌面与面板中加载歌单、搜索曲库，支持本机播放与局域网设备遥控。"
   },
   "icon": "music",
+  "app_icon": "icon.svg",
   "command": [
     "./music"
   ],
