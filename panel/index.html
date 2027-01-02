@@ -60,7 +60,7 @@
 :root[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(26, 27, 30, 0.35) !important;
 }
-  :root[data-host-subnav="1"] .sidebar { display: none !important; }
+  
   </style>
   <script src="/api/music/assets/app.js?v=5" defer></script>
 </head>
@@ -338,92 +338,5 @@
   </div>
 
   <div class="toasts" id="toasts" aria-live="polite"></div>
-<script>
-/* ihub host sub-navigation bridge (solution 2). Active only when the host icon-rail shell attaches. */
-(function () {
-  var hostActive = false, lastJSON = '', timer = null;
-  function txt(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
-  function build() {
-    var groups = [], navItems = [];
-    document.querySelectorAll('#navMenu .nav-item').forEach(function (btn) {
-      var v = btn.getAttribute('data-view');
-      if (!v) return;
-      var span = btn.querySelector('span:not(.nav-badge)');
-      var it = { id: 'view:' + v, label: txt(span || btn) };
-      var qc = document.getElementById('navQueueCount');
-      if (v === 'queue' && qc && !qc.hidden) { var qt = txt(qc); if (qt && qt !== '0') it.badge = qt; }
-      if (btn.classList.contains('active')) it.active = true;
-      navItems.push(it);
-    });
-    if (navItems.length) groups.push({ items: navItems });
-    var players = [];
-    document.querySelectorAll('#playerList .player-item').forEach(function (btn) {
-      var pid = btn.getAttribute('data-pid');
-      if (!pid) return;
-      var it = { id: 'player:' + pid, label: txt(btn.querySelector('.player-item-name')) || pid };
-      var tag = txt(btn.querySelector('.player-item-tag'));
-      if (tag) it.badge = tag;
-      if (btn.classList.contains('active')) it.active = true;
-      players.push(it);
-    });
-    if (players.length) groups.push({ label: txt(document.querySelector('[data-t="playersLabel"]')) || 'Players', items: players });
-    var pls = [];
-    document.querySelectorAll('#sidePlaylistList .side-pl-item').forEach(function (btn) {
-      var idx = btn.getAttribute('data-open-pl');
-      if (idx === null) return;
-      var it = { id: 'pl:' + idx, label: txt(btn).replace(/^\u266b\s*/, '') };
-      if (btn.classList.contains('active')) it.active = true;
-      pls.push(it);
-    });
-    if (pls.length) groups.push({ label: txt(document.querySelector('[data-t="playlistsLabel"]')) || 'Playlists', items: pls });
-    return { type: 'ihb:subnav-model', title: txt(document.querySelector('[data-t="appTitle"]')) || 'Music', settingsId: 'settings', groups: groups };
-  }
-  function report() {
-    if (!hostActive || window.parent === window) return;
-    var m = build(), s = JSON.stringify(m);
-    if (s === lastJSON) return;
-    lastJSON = s;
-    try { window.parent.postMessage(m, '*'); } catch (_) {}
-  }
-  function schedule() { if (timer) clearTimeout(timer); timer = setTimeout(report, 30); }
-  function pickIn(list, attr, val) {
-    var found = null;
-    list.forEach(function (b) { if (b.getAttribute(attr) === val) found = b; });
-    return found;
-  }
-  function selectId(id) {
-    var el = null;
-    if (id === 'settings') el = document.getElementById('settingsBtn');
-    else if (id.indexOf('view:') === 0) el = pickIn(document.querySelectorAll('#navMenu .nav-item'), 'data-view', id.slice(5));
-    else if (id.indexOf('player:') === 0) el = pickIn(document.querySelectorAll('#playerList .player-item'), 'data-pid', id.slice(7));
-    else if (id.indexOf('pl:') === 0) el = pickIn(document.querySelectorAll('#sidePlaylistList .side-pl-item'), 'data-open-pl', id.slice(3));
-    if (el) { el.click(); setTimeout(report, 80); setTimeout(report, 350); }
-  }
-  window.addEventListener('message', function (e) {
-    var d = e.data;
-    if (!d || typeof d !== 'object') return;
-    if (d.type === 'ihb:subnav-attach') {
-      hostActive = true;
-      document.documentElement.setAttribute('data-host-subnav', '1');
-      lastJSON = '';
-      report();
-      setTimeout(report, 100);
-      setTimeout(report, 600);
-    } else if (d.type === 'ihb:subnav-detach') {
-      hostActive = false;
-      document.documentElement.removeAttribute('data-host-subnav');
-      lastJSON = '';
-    } else if (d.type === 'ihb:subnav-select' && typeof d.id === 'string') {
-      selectId(d.id);
-    }
-  });
-  function init() {
-    if (document.body && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
-    }
-  }
-  if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
-})();
-</script>
 </body>
 </html>

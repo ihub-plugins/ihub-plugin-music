@@ -648,5 +648,3 @@ html, body {
 :root[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
   background-color: rgba(26, 27, 30, 0.35) !important;
 }
-
-:root[data-host-subnav="1"] .sidebar { display: none !important; }
