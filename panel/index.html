@@ -4,7 +4,63 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Music — Music Assistant</title>
-  <link rel="stylesheet" href="/api/music/assets/style.css?v=5">
+  <link rel="stylesheet" href="/api/music/assets/style.css?v=6">
+  <style>
+    /* Keep music text tokens from being overridden by host bridge --ink-2/--ink-3 surface tokens. */
+    :root {
+      --mu-ink: #f5f3ee !important; --mu-ink-2: #b4b6bf !important; --mu-ink-3: #9498a3 !important;
+      --ink: #f5f3ee !important; --ink-2: #b4b6bf !important; --ink-3: #9498a3 !important;
+    }
+    :root[data-theme="light"] {
+      --mu-ink: #1a1b1e !important; --mu-ink-2: #4c5059 !important; --mu-ink-3: #676b76 !important;
+      --ink: #1a1b1e !important; --ink-2: #4c5059 !important; --ink-3: #676b76 !important;
+    }
+
+/* Slim, unobtrusive scrollbars matching ihub's native chrome */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 131, 144, 0.35) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px !important;
+  height: 8px !important;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent !important;
+}
+::-webkit-scrollbar-thumb {
+  background-color: rgba(127, 131, 144, 0.32) !important;
+  border-radius: 9999px !important;
+  border: 2px solid transparent !important;
+  background-clip: content-box !important;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(127, 131, 144, 0.5) !important;
+}
+::-webkit-scrollbar-thumb:vertical:active,
+::-webkit-scrollbar-thumb:horizontal:active {
+  background-color: rgba(127, 131, 144, 0.6) !important;
+}
+:root[data-theme="dark"] * {
+  scrollbar-color: rgba(245, 243, 238, 0.2) transparent;
+}
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background-color: rgba(245, 243, 238, 0.18) !important;
+}
+:root[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(245, 243, 238, 0.34) !important;
+}
+:root[data-theme="light"] * {
+  scrollbar-color: rgba(26, 27, 30, 0.22) transparent;
+}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background-color: rgba(26, 27, 30, 0.2) !important;
+}
+:root[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(26, 27, 30, 0.35) !important;
+}
+  </style>
   <script src="/api/music/assets/app.js?v=5" defer></script>
 </head>
 <body>
