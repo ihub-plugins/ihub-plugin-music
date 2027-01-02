@@ -37,6 +37,10 @@
       emptyRecent: "No recently played items yet.",
       emptyQueue: "The playback queue is empty.",
       emptySearch: "Enter a keyword above to search across Music Assistant.",
+      searchIntroTitle: "Search your library",
+      searchIntroHint: "Type a song, artist, album or playlist above — or start from your recent music and playlists.",
+      recentShort: "Recently Played",
+      viewAll: "View all",
       noResults: "No matching results found.",
       playNow: "Play",
       playNext: "Next",
@@ -114,6 +118,10 @@
       emptyRecent: "暂无最近播放记录。",
       emptyQueue: "当前播放队列为空。",
       emptySearch: "在上方输入关键词，即可跨曲库搜索 Music Assistant。",
+      searchIntroTitle: "搜索你的音乐库",
+      searchIntroHint: "在上方输入歌曲、歌手、专辑或歌单，也可以从最近播放和歌单直接开始。",
+      recentShort: "最近播放",
+      viewAll: "查看全部",
       noResults: "没有找到匹配的内容。",
       playNow: "播放",
       playNext: "下一首",
@@ -299,20 +307,19 @@
   }
 
   function renderPlayers() {
-    const box = $("playerList");
+    const sel = $("playerSelect");
+    sel.setAttribute("aria-label", tr("playersLabel"));
     if (!state.players.length) {
-      box.innerHTML = `<div class="muted" style="padding:4px">—</div>`;
+      sel.disabled = true;
+      sel.innerHTML = `<option value="">${esc(tr("noDevices"))}</option>`;
     } else {
-      box.innerHTML = state.players.map((p) => {
+      sel.disabled = false;
+      sel.innerHTML = state.players.map((p) => {
         const active = p.player_id === state.activeId;
-        const dotCls = p.state === "playing" ? "playing" : (p.available ? "avail" : "");
         const tag = p.kind === "local" ? tr("localTag") : tr("remoteTag");
-        return `
-          <button class="player-item${active ? " active" : ""}" data-pid="${esc(p.player_id)}" type="button">
-            <span class="dot ${dotCls}"></span>
-            <span class="player-item-name">${esc(p.name)}</span>
-            <span class="player-item-tag">${esc(tag)}</span>
-          </button>`;
+        const stLabel = !p.available ? tr("stateOffline") : (p.state === "playing" ? tr("statePlaying") : "");
+        const label = [p.name, tag, stLabel].filter(Boolean).join(" · ");
+        return `<option value="${esc(p.player_id)}"${active ? " selected" : ""}>${esc(label)}</option>`;
       }).join("");
     }
 
@@ -456,10 +463,85 @@
     renderTrackRows($("plTrackTable"), state.playlistTracks, { ctx: "playlist" });
   }
 
+  function bindRecentList(container, items) {
+    container.onclick = (e) => {
+      const btn = e.target.closest("[data-act]");
+      const row = e.target.closest("[data-row-idx]");
+      const idx = Number((btn || row)?.dataset.idx ?? row?.dataset.rowIdx ?? -1);
+      const item = items[idx];
+      if (!item) return;
+      if (btn) { e.stopPropagation(); playItem(item, { option: btn.dataset.act }); return; }
+      if (item.media_type === "playlist") openPlaylist(item);
+      else playItem(item);
+    };
+  }
+
+  function renderSearchDiscover(box) {
+    const recent = state.recent.slice(0, 8);
+    const playlists = state.playlists.map((pl, idx) => ({ pl, idx })).slice(0, 8);
+    if (!recent.length && !playlists.length) {
+      box.innerHTML = `<div class="search-discover"><div class="discover-hero">
+        <div class="discover-hero-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M20 20l-4.2-4.2"/></svg></div>
+        <div><div class="discover-title">${esc(tr("searchIntroTitle"))}</div><div class="muted">${esc(tr("emptySearch"))}</div></div>
+      </div></div>`;
+      return;
+    }
+    box.innerHTML = `<div class="search-discover">
+      <div class="discover-hero">
+        <div class="discover-hero-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z"/><path d="M20 20l-4.2-4.2"/></svg></div>
+        <div><div class="discover-title">${esc(tr("searchIntroTitle"))}</div><div class="muted">${esc(tr("searchIntroHint"))}</div></div>
+      </div>
+      ${recent.length ? `<div class="discover-section">
+        <div class="discover-head"><div class="section-title">${esc(tr("recentShort"))}</div><button class="link-btn" type="button" data-discover-view="recent">${esc(tr("viewAll"))} →</button></div>
+        <div class="track-table" id="searchRecentTable"></div>
+      </div>` : ""}
+      ${playlists.length ? `<div class="discover-section">
+        <div class="discover-head"><div class="section-title">${esc(tr("playlistsLabel"))}</div><button class="link-btn" type="button" data-discover-view="playlists">${esc(tr("viewAll"))} →</button></div>
+        <div class="pl-grid discover-pl-grid" id="searchPlaylistGrid">${playlists.map(({ pl, idx }) => `
+          <div class="pl-card" data-open-pl="${idx}">
+            <div class="pl-cover">${artHtml(pl.image_url, "♫")}<button class="pl-play-fab" data-play-pl="${idx}" type="button" title="${esc(tr("playAll"))}">▶</button></div>
+            <div class="pl-name">${esc(pl.name)}</div>
+            <div class="pl-owner">${esc(pl.owner || pl.provider || "")}</div>
+          </div>`).join("")}</div>
+      </div>` : ""}
+    </div>`;
+
+    const recBox = $("searchRecentTable");
+    if (recBox) {
+      renderTrackRows(recBox, recent, { ctx: "recent" });
+      bindRecentList(recBox, recent);
+    }
+    const plGrid = $("searchPlaylistGrid");
+    if (plGrid) {
+      plGrid.onclick = (e) => {
+        const playBtn = e.target.closest("[data-play-pl]");
+        if (playBtn) {
+          e.stopPropagation();
+          const pl = state.playlists[Number(playBtn.dataset.playPl)];
+          if (pl) playItem(pl);
+          return;
+        }
+        const card = e.target.closest("[data-open-pl]");
+        if (card) {
+          const pl = state.playlists[Number(card.dataset.openPl)];
+          if (pl) openPlaylist(pl);
+        }
+      };
+    }
+    box.querySelectorAll("[data-discover-view]").forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.discoverView;
+        showView(target);
+        if (target === "recent") loadRecent();
+        if (target === "playlists") loadPlaylists();
+      };
+    });
+  }
+
   function renderSearch() {
     const box = $("searchResultsBody");
     if (!state.searchResults) {
-      box.innerHTML = `<div class="empty-state">${esc(tr("emptySearch"))}</div>`;
+      renderSearchDiscover(box);
       return;
     }
     const r = state.searchResults;
@@ -578,9 +660,23 @@
       const res = await api("GET", "/api/music/recent?limit=24");
       state.recent = res.items || [];
       renderTrackRows($("recentTable"), state.recent, { ctx: "recent" });
+      bindRecentList($("recentTable"), state.recent);
     } catch (e) {
       toast(e.message, true);
     }
+  }
+
+  async function loadSearchDiscover() {
+    try {
+      const res = await api("GET", "/api/music/recent?limit=12");
+      state.recent = res.items || [];
+      if (!state.playlists.length) {
+        const plRes = await api("GET", "/api/music/playlists?limit=100");
+        state.playlists = plRes.playlists || [];
+        renderPlaylists();
+      }
+      if (state.view === "search" && !state.searchQuery) renderSearch();
+    } catch { /* search still works when suggestions cannot load */ }
   }
 
   async function loadQueue() {
@@ -668,13 +764,15 @@
     if (v === "playlists") loadPlaylists();
     if (v === "recent") loadRecent();
     if (v === "queue") loadQueue();
-    if (v === "search") $("globalSearchInput").focus();
+    if (v === "search") {
+      $("globalSearchInput").focus();
+      renderSearch();
+      void loadSearchDiscover();
+    }
   };
 
-  $("playerList").onclick = (e) => {
-    const btn = e.target.closest("[data-pid]");
-    if (!btn) return;
-    selectPlayerById(btn.dataset.pid);
+  $("playerSelect").onchange = (e) => {
+    selectPlayerById(e.target.value);
   };
 
   $("pbDevicePill").onclick = (e) => {
@@ -748,16 +846,7 @@
     }
   };
 
-  $("recentTable").onclick = (e) => {
-    const btn = e.target.closest("[data-act]");
-    const row = e.target.closest("[data-row-idx]");
-    const idx = Number((btn || row)?.dataset.idx ?? row?.dataset.rowIdx ?? -1);
-    const item = state.recent[idx];
-    if (!item) return;
-    if (btn) { e.stopPropagation(); playItem(item, { option: btn.dataset.act }); return; }
-    if (item.media_type === "playlist") openPlaylist(item);
-    else playItem(item);
-  };
+  bindRecentList($("recentTable"), state.recent);
 
   $("queueTable").onclick = (e) => {
     const btn = e.target.closest("[data-act]");

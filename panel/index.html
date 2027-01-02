@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Music — Music Assistant</title>
-  <link rel="stylesheet" href="/api/music/assets/style.css?v=6">
+  <link rel="icon" type="image/svg+xml" href="app-icon.svg">
+  <link rel="stylesheet" href="/api/music/assets/style.css?v=7">
   <style>
     /* Keep music text tokens from being overridden by host bridge --ink-2/--ink-3 surface tokens. */
     :root {
@@ -62,7 +63,7 @@
 }
   
   </style>
-  <script src="/api/music/assets/app.js?v=5" defer></script>
+  <script src="/api/music/assets/app.js?v=6" defer></script>
 </head>
 <body>
   <div class="app">
@@ -70,7 +71,7 @@
       <!-- Left Sidebar -->
       <aside class="sidebar">
         <div class="brand">
-          <div class="brand-mark">♪</div>
+          <img class="brand-mark" src="app-icon.svg" alt="" width="30" height="30" />
           <div class="brand-text">
             <div class="brand-name" data-t="appTitle">Music</div>
             <div class="brand-sub" id="connStatus">Music Assistant</div>
@@ -105,7 +106,9 @@
             <span data-t="playersLabel">Players</span>
             <button id="refreshPlayersBtn" class="mini-icon-btn" type="button" title="Refresh">↻</button>
           </div>
-          <div class="player-list" id="playerList"></div>
+          <div class="player-picker">
+            <select class="player-select" id="playerSelect"></select>
+          </div>
         </div>
 
         <div class="side-section side-playlists">
